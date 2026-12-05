@@ -416,7 +416,7 @@ function rank(d,ci){
   const wild=[];
   if(type==='B'||type==='C'){let vac=0;for(const g in out){const G=out[g];vac+=Math.max(0,G.W-G.ok.filter(r=>r.win).length)}
     for(let k=0;vac>0&&k<6;k++){const cand=[];for(const g in out){const G=out[g];const nx=G.ok.filter(r=>r.win&&!r.wild).length>=G.W?G.ok.filter(r=>!r.win&&(type!=='B'||r.cum>=1))[k]:null;if(nx&&nx.cum!=null)cand.push(nx)}
-      cand.sort((a,b)=>b.cum-a.cum).slice(0,vac).forEach(r=>{r.win=true;r.wild=true;wild.push(r);vac--})}}
+      cand.sort((a,b)=>type==='C'?b.v-a.v:b.cum-a.cum).slice(0,vac).forEach(r=>{r.win=true;r.wild=true;wild.push(r);vac--})}}
   return {t,fin,type,groups:out,needP,hasP:!!pp,ci:ci??cs.length-1,prev,wild};
 }
 function rankMap(R){const m={};if(!R)return m;for(const g in R.groups)R.groups[g].ok.forEach(r=>m[r.c]=r.pos);return m}
@@ -519,7 +519,7 @@ function showWin(){const v=$('winv');if(location.hash!=='#ganadoras'){wallSkip=f
    '<div class="wdays">'+ds.map(d=>'<button class="'+(d===winDay?'on':'')+'" data-d="'+d+'"><small>'+dow(d)+'</small>'+d+'</button>').join('')+'</div><div class="wlist">';
   for(const g in R.groups){const ws=R.groups[g].ok.filter(r=>r.win&&!r.wild);
     h+='<section class="wg"><div class="wvt"><span>Grupo</span><b>'+g+'</b></div><div class="wcards">'+ws.map((r,k)=>'<div class="wc m'+(k+1)+'"><div class="wmed">'+(k+1)+'</div><div class="wn"><b>'+esc(r.n)+'</b><small>'+r.c+'</small></div><div class="wv2">'+(type==='B'?PC(r.cum,1):M(r.v))+'<small>'+(r.gr!=null&&type!=='B'?GR(r.gr)+' vs 2025':r.cum!=null?PC(r.cum)+' del ppto':'')+'</small></div></div>').join('')+(ws.length?'':'<div class="wc"><div class="wmed">–</div><div class="wn"><b>No hubo ganadora en este grupo</b><small>Ninguna tienda cumplió las condiciones · su premio pasa a los mejores terceros</small></div></div>')+'</div></section>'}
-  if(R.wild&&R.wild.length)h+='<section class="wg"><div class="wvt"><span>Mejores terceros</span><b>⭐</b></div><div class="wcards">'+R.wild.map((r,k)=>'<div class="wc m'+(k+1)+'"><div class="wmed">'+(k+1)+'</div><div class="wn"><b>'+esc(r.n)+'</b><small>'+r.c+' · Grupo '+r.g+'</small></div><div class="wv2">'+PC(r.cum,1)+'<small>del ppto</small></div></div>').join('')+'</div></section>';
+  if(R.wild&&R.wild.length)h+='<section class="wg"><div class="wvt"><span>Mejores terceros</span><b>⭐</b></div><div class="wcards">'+R.wild.map((r,k)=>'<div class="wc m'+(k+1)+'"><div class="wmed">'+(k+1)+'</div><div class="wn"><b>'+esc(r.n)+'</b><small>'+r.c+' · Grupo '+r.g+'</small></div><div class="wv2">'+(R.type==='C'?M(r.v)+'<small>'+PC(r.cum)+' del ppto</small>':PC(r.cum,1)+'<small>del ppto</small>')+'</div></div>').join('')+'</div></section>';
   h+='</div><p class="note" style="text-align:center;padding:10px 20px 40px">Resultado calculado con el cierre de ventas. El oficial lo publica la compañía.</p>';
   v.innerHTML=h;v.hidden=false;document.body.style.overflow='hidden';v.scrollTop=0;
   $('wback').onclick=()=>{history.length>1?history.back():(location.hash='')};
