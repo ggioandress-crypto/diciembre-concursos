@@ -450,7 +450,7 @@ function closedDays(){return Object.keys(LV.days).map(Number).sort((a,b)=>a-b).f
 let winDay=null;
 function openWin(d){winDay=d||lastClosed();if(location.hash!=='#ganadoras')location.hash='ganadoras';else showWin()}
 
-const REVEAL_UTC_H=14,REVEAL_UTC_M=50;
+const REVEAL_UTC_H=14,REVEAL_UTC_M=0;
 function revealAt(d){return Date.UTC(2026,11,d+1,REVEAL_UTC_H,REVEAL_UTC_M)}
 function frozen(d){if(window.NO_FREEZE)return false;const n=Date.now();if(n>=revealAt(d))return false;if(n>=Date.UTC(2026,11,d+1,1,45))return true;const x=LV.days[String(d)];return !!(x&&x.cuts&&x.cuts.some(c=>c.t>=20&&c.t<=20.75))}
 const WALL_N=44,WALL_S=[[420,1],[450,3],[480,10],[510,16],[540,24],[550,27],[560,31],[570,35],[580,39],[585,42],[590,44]];
