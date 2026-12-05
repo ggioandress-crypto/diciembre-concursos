@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zona · diciembre</title>
+<meta name="robots" content="noindex,nofollow">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="../config.js"></script>
+<style>
+/* VOICE: tablero de trabajo, directo, sin adornos · IDEA: el corte del Black: una banda azul con el titular, tres cifras y la tabla por tienda
+   PICTURE: la tabla misma con pastillas de color · COLOUR and TYPE: azul #263a9c, tinta #111827, verde/ámbar/rojo suaves; Inter
+   LAYOUT: home con dos tarjetas (Día, Mes); cada vista: banda, controles, cifras, tabla */
+:root{--blue:#263a9c;--blue2:#1d2d7c;--ink:#111827;--mut:#6b7280;--line:#e5e7eb;--bg:#f6f7fb;--card:#fff;--gS:#e3f4ea;--g:#1f7a45;--aS:#fbf1d6;--a:#8a6413;--rS:#fbe3e3;--r:#b42323}
+*{box-sizing:border-box;min-width:0;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer}
+.band{background:var(--blue);color:#fff;padding:22px max(4vw,16px) 20px}
+.band h1{font-size:clamp(24px,6.4vw,34px);font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.band p{opacity:.9;margin-top:4px;font-size:15px}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.back{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:999px;padding:8px 14px;font-weight:600;font-size:14px}
+.wrap{max-width:920px;margin:0 auto;padding:16px max(4vw,14px) 40px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body>
+<style>
+.home{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.hc{display:block;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 1px 2px rgba(17,24,39,.05),0 8px 24px rgba(17,24,39,.06);color:inherit}
+.hc:active{transform:scale(.99)}
+.hc .k{font-size:13px;font-weight:700;color:var(--blue);letter-spacing:.06em}
+.hc h2{font-size:26px;font-weight:800;margin:4px 0 12px;letter-spacing:-.02em}
+.hc .row{display:flex;gap:18px;flex-wrap:wrap}
+.hc .row div small{display:block;color:var(--mut);font-size:12px;font-weight:600}
+.hc .row div b{font-size:22px;font-weight:800}
+.hc .go{margin-top:14px;font-weight:700;color:var(--blue)}
+.upd{color:var(--mut);font-size:13px;margin-top:14px}
+</style>
+<div id="app"><div class="band"><h1>Zona · diciembre 2026</h1><p>Cargando ventas…</p></div></div>
+<style>
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.seg{display:inline-flex;background:#e9ecf5;border-radius:12px;padding:4px}
+.seg button{border:0;background:transparent;padding:9px 14px;border-radius:9px;font-weight:600;font-size:14px;color:#374151;min-height:40px}
+.seg button.on{background:#fff;color:var(--blue);box-shadow:0 1px 3px rgba(17,24,39,.12)}
+.days{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px;scrollbar-width:none}
+.days button{flex:none;border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 10px;min-width:46px;font-weight:700;font-size:15px;line-height:1.1}
+.days button small{display:block;font-size:11px;color:var(--mut);font-weight:600}
+.days button.on{background:var(--blue);color:#fff;border-color:var(--blue)}.days button.on small{color:#dfe4ff}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,105px),1fr));gap:10px;margin-bottom:16px}
+.kpi{background:#eef0f5;border-radius:10px;padding:12px 14px}
+.kpi small{display:block;font-size:12px;font-weight:600;color:#4b5563;letter-spacing:.03em}
+.kpi b{font-size:clamp(22px,6vw,30px);font-weight:800;letter-spacing:-.02em}
+.kpi b.g{color:var(--g)}.kpi b.a{color:var(--a)}.kpi b.r{color:var(--r)}
+.kpi em{display:block;font-style:normal;font-size:12px;color:var(--mut)}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden}
+th{font-size:11px;font-weight:700;color:var(--mut);text-align:right;padding:10px 8px;border-bottom:2px solid var(--line);letter-spacing:.04em}
+th:first-child,td:first-child{text-align:left}
+td{padding:11px 8px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:15px}
+td:first-child{white-space:normal;font-weight:600}
+td.m{color:var(--mut)}
+tr.tot td{font-weight:800;border-bottom:0}
+.p{display:inline-block;min-width:62px;text-align:center;padding:3px 8px;border-radius:999px;font-weight:700;font-size:13px}
+.p.g{background:var(--gS);color:var(--g)}.p.a{background:var(--aS);color:var(--a)}.p.r{background:var(--rS);color:var(--r)}.p.n{background:#f1f2f4;color:var(--mut)}
+.note{color:var(--mut);font-size:13px;margin-top:12px}
+.soon{background:#fff;border:1px dashed #c7cbe0;border-radius:14px;padding:28px 18px;text-align:center;color:var(--mut)}
+@media(max-width:560px){td,th{padding:9px 4px}td{font-size:14px}.p{min-width:52px;padding:3px 6px;font-size:12px}.hide-s{display:none}}
+</style>
+<script>{
+const OFF=-5*3600e3,bog=()=>new Date(Date.now()+OFF);
+const DOW=['dom','lun','mar','mié','jue','vie','sáb'];
+const dow26=d=>DOW[new Date(Date.UTC(2026,11,d)).getUTCDay()],dow25=d=>DOW[new Date(Date.UTC(2025,11,d)).getUTCDay()];
+let B=null,LV={days:{}},upd=null,view='home',sub='gen',mode='dia',day=null;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const M=v=>v==null||!isFinite(v)?'–':'$'+(Math.abs(v)>=1e6?(v/1e6).toLocaleString('es-CO',{minimumFractionDigits:1,maximumFractionDigits:1})+'M':Math.round(v/1e3)+' mil');
+const PC=v=>v==null||!isFinite(v)?'–':Math.round(v*100)+'%';
+const SG=v=>v==null||!isFinite(v)?'–':(v>=0?'+':'')+Math.round(v*100)+'%';
+const tC=v=>v==null||!isFinite(v)?'n':v>=0?'g':v>=-.1?'a':'r';
+const tP=v=>v==null||!isFinite(v)?'n':v>=1?'g':v>=.9?'a':'r';
+const hh=t=>{if(t>=23.4)return'cierre';let h=Math.floor(t),m=Math.round((t-h)*60);if(m===60){h++;m=0}const ap=h<12?'a. m.':'p. m.';return(h%12||12)+':'+String(m).padStart(2,'0')+' '+ap};
+// ---- datos ----
+const cum=(h,t)=>{if(!h)return 0;let c=0;const f=Math.floor(t);for(let i=0;i<24;i++){if(i<f)c+=h[i];else if(i===f)c+=h[i]*(t-f)}return c};
+const tot=h=>h?h.reduce((a,b)=>a+b,0):0;
+const cmp=(d,m)=>m==='dia'&&d<31?d+1:d; // día con día: mismo día de la semana (2026 d ↔ 2025 d+1)
+const cmpLbl=(d,m)=>'vs '+dow25(cmp(d,m))+' '+cmp(d,m)+'-dic-25 ('+(m==='dia'?'contra día':'contra fecha')+')';
+const cuts=d=>{const x=LV.days[String(d)];return x&&x.cuts?x.cuts.slice().sort((a,b)=>a.t-b.t):[]};
+const today=()=>{const b=bog();return b.getUTCFullYear()===2026&&b.getUTCMonth()===11?b.getUTCDate():(b.getUTCFullYear()>2026?31:1)};
+const lastDay=()=>{for(let d=31;d>=1;d--)if(cuts(d).length)return d;return null};
+// tienda abierta: tuvo alguna venta en algún informe de diciembre (p. ej. Ibagué Centro cerrada no cuenta hasta que abra)
+const opened=c=>{for(const k in LV.days)for(const x of LV.days[k].cuts||[])if((x.s[c]||0)>0)return true;return false};
+const active=(s,d,v)=>opened(s.c)&&((s.p[d-1]||0)>0||(v||0)>0);
+// un día: venta al último corte, 2025 a la misma hora, cumplimiento contra el ppto repartido con la curva 2025 día con día
+function dayRows(d,m){const cs=cuts(d);if(!cs.length)return null;const C=cs[cs.length-1],t=C.t,closed=t>=23.4,tt=closed?24:t;
+  const rows=[];for(const s of B.stores){const v=C.s[s.c]??0;if(!active(s,d,v))continue;
+    const h25=s.h[String(cmp(d,m))],hD=s.h[String(cmp(d,'dia'))];const v25=cum(h25,tt);const T=tot(hD);const share=T?cum(hD,tt)/T:Math.min(tt/22,1);
+    const pp=s.p[d-1]||0,pc=pp*share;rows.push({s,v,v25,pp,pc,cr:v25?v/v25-1:null,cu:pc?v/pc:null})}
+  return {d,t,closed,rows}}
+function monthRows(D,m){const cs=cuts(D);if(!cs.length)return null;const C=cs[cs.length-1],t=C.t,closed=t>=23.4,tt=closed?24:t;
+  const rows=[];for(const s of B.stores){let v=0,v25=0,pc=0,pM=0,any=false;
+    for(let k=1;k<=31;k++)pM+=s.p[k-1]||0;
+    for(let k=1;k<=D;k++){const ck=cuts(k);if(!ck.length)continue;const last=ck[ck.length-1];const vk=last.s[s.c]??0;if(!active(s,k,vk))continue;any=true;
+      const isT=k===D,tk=isT?tt:24;v+=vk;v25+=cum(s.h[String(cmp(k,m))],tk);
+      const hD=s.h[String(cmp(k,'dia'))],T=tot(hD);pc+=(s.p[k-1]||0)*(isT?(T?cum(hD,tk)/T:Math.min(tk/22,1)):1)}
+    if(!any)continue;rows.push({s,v,v25,pc,pM,cr:v25?v/v25-1:null,cu:pc?v/pc:null})}
+  return {D,t,closed,rows}}
+const sumR=rows=>{const z={v:0,v25:0,pc:0,pM:0,pp:0};rows.forEach(r=>{z.v+=r.v;z.v25+=r.v25;z.pc+=r.pc;z.pM+=r.pM||0;z.pp+=r.pp||0});z.cr=z.v25?z.v/z.v25-1:null;z.cu=z.pc?z.v/z.pc:null;return z};
+// ---- vistas ----
+const segMode=()=>'<div class="seg" role="group" aria-label="Comparativo 2025"><button data-mode="dia" class="'+(mode==='dia'?'on':'')+'">Contra día</button><button data-mode="fecha" class="'+(mode==='fecha'?'on':'')+'">Contra fecha</button></div>';
+const segSub=(a,b)=>'<div class="seg" role="group"><button data-sub="gen" class="'+(sub==='gen'?'on':'')+'">'+a+'</button><button data-sub="ind" class="'+(sub==='ind'?'on':'')+'">'+b+'</button></div>';
+const band=(t,p)=>'<div class="band"><div class="top"><button class="back" data-go="home">← Inicio</button></div><h1>'+t+'</h1><p>'+p+'</p></div>';
+const table=(rows,z,mes)=>'<table><thead><tr><th>Tienda</th><th>Venta</th><th>2025</th><th>Crec.</th><th>Cumpl.</th></tr></thead><tbody>'+
+  rows.sort((a,b)=>(b.cr??-9)-(a.cr??-9)).map(r=>'<tr><td>'+r.s.c+' '+esc(r.s.n)+'</td><td>'+M(r.v)+'</td><td class="m">'+M(r.v25)+'</td><td><span class="p '+tC(r.cr)+'">'+SG(r.cr)+'</span></td><td><span class="p '+tP(r.cu)+'">'+PC(r.cu)+'</span></td></tr>').join('')+
+  '<tr class="tot"><td>Total zona</td><td>'+M(z.v)+'</td><td>'+M(z.v25)+'</td><td><span class="p '+tC(z.cr)+'">'+SG(z.cr)+'</span></td><td><span class="p '+tP(z.cu)+'">'+PC(z.cu)+'</span></td></tr></tbody></table>';
+function renderHome(){const D=lastDay();const R=D?dayRows(D,'dia'):null,Q=D?monthRows(D,'dia'):null;const z=R?sumR(R.rows):null,y=Q?sumR(Q.rows):null;
+  return '<div class="band"><h1>Zona · diciembre 2026</h1><p>'+(R?'Último informe: '+dow26(D)+' '+D+' · '+hh(R.t):'Sin informes todavía')+'</p></div><div class="wrap"><div class="home">'+
+  '<button class="hc" data-go="dia"><div class="k">DÍA</div><h2>'+(R?dow26(D)+' '+D+' de diciembre':'Hoy')+'</h2><div class="row"><div><small>Venta</small><b>'+M(z&&z.v)+'</b></div><div><small>Crec. vs 2025</small><b class="">'+SG(z&&z.cr)+'</b></div><div><small>Cumpl.</small><b>'+PC(z&&z.cu)+'</b></div></div><div class="go">Ver el día →</div></button>'+
+  '<button class="hc" data-go="mes"><div class="k">MES</div><h2>Acumulado diciembre</h2><div class="row"><div><small>Venta</small><b>'+M(y&&y.v)+'</b></div><div><small>Crec. vs 2025</small><b>'+SG(y&&y.cr)+'</b></div><div><small>Cumpl.</small><b>'+PC(y&&y.cu)+'</b></div></div><div class="go">Ver el mes →</div></button>'+
+  '</div><p class="upd">Crecimiento contra día (mismo día de la semana de 2025). Se actualiza sola con cada informe por hora'+(upd?' · última carga '+new Date(new Date(upd).getTime()+OFF).toISOString().slice(11,16):'')+'.</p></div>'}
+function renderDia(){const L=lastDay()||1;if(day==null||day>L)day=L;const R=dayRows(day,mode);
+  let h=band('Día · '+dow26(day)+' '+day+' de diciembre',R?(R.closed?'Cierre':'Corte '+hh(R.t))+' · '+cmpLbl(day,mode):'Sin informes para este día')+'<div class="wrap">';
+  h+='<div class="days">'+Array.from({length:L},(_,i)=>i+1).map(d=>'<button data-day="'+d+'" class="'+(d===day?'on':'')+'"><small>'+dow26(d)+'</small>'+d+'</button>').join('')+'</div>';
+  h+='<div class="ctl">'+segSub('Generalidad','Indicadores')+(sub==='gen'?segMode():'')+'</div>';
+  if(sub==='ind')return h+'<div class="soon"><b>Indicadores del día</b><br>Conversión, UPT, ticket, crédito y CRM. Lo armamos cuando tengamos definidos los informes.</div></div>';
+  if(!R)return h+'<div class="soon">Todavía no hay informes de este día.</div></div>';
+  const z=sumR(R.rows);
+  h+='<div class="kpis"><div class="kpi"><small>VENTA ZONA</small><b>'+M(z.v)+'</b><em>2025: '+M(z.v25)+'</em></div><div class="kpi"><small>CREC. VS 2025</small><b class="'+tC(z.cr)+'">'+SG(z.cr)+'</b><em>'+(mode==='dia'?'contra día':'contra fecha')+'</em></div><div class="kpi"><small>CUMPL. PPTO '+(R.closed?'DEL DÍA':'AL CORTE')+'</small><b class="'+tP(z.cu)+'">'+PC(z.cu)+'</b><em>Ppto del día: '+M(z.pp)+'</em></div></div>';
+  h+=table(R.rows,z)+'<p class="note">Crec. = venta ÷ venta 2025 a la misma hora − 1. Cumpl. = venta ÷ (ppto del día × % que 2025 llevaba vendido a esta hora, día con día).</p></div>';return h}
+function renderMes(){const D=lastDay();const Q=D?monthRows(D,mode):null;
+  let h=band('Mes · acumulado diciembre',Q?'Del 1 al '+D+' de diciembre · '+(Q.closed?'cierre':'corte '+hh(Q.t))+' del '+D+' · '+(mode==='dia'?'contra día':'contra fecha'):'Sin informes')+'<div class="wrap">';
+  h+='<div class="ctl">'+segSub('Generalidad','Indicadores acumulados')+(sub==='gen'?segMode():'')+'</div>';
+  if(sub==='ind')return h+'<div class="soon"><b>Indicadores acumulados</b><br>Los armamos cuando tengamos definidos los informes.</div></div>';
+  if(!Q)return h+'<div class="soon">Todavía no hay informes.</div></div>';
+  const z=sumR(Q.rows);
+  h+='<div class="kpis"><div class="kpi"><small>VENTA MES</small><b>'+M(z.v)+'</b><em>2025: '+M(z.v25)+'</em></div><div class="kpi"><small>CREC. VS 2025</small><b class="'+tC(z.cr)+'">'+SG(z.cr)+'</b><em>'+(mode==='dia'?'contra día':'contra fecha')+'</em></div><div class="kpi"><small>CUMPL. PPTO A LA FECHA</small><b class="'+tP(z.cu)+'">'+PC(z.cu)+'</b><em>Ppto a la fecha: '+M(z.pc)+'</em></div><div class="kpi"><small>AVANCE PPTO MES</small><b>'+PC(z.pM?z.v/z.pM:null)+'</b><em>Falta '+M(Math.max(z.pM-z.v,0))+' de '+M(z.pM)+'</em></div></div>';
+  h+=table(Q.rows,z,true)+'<p class="note">Mes = cierres de cada día + el último corte de hoy. 2025 '+(mode==='dia'?'contra día (cada día contra el mismo día de la semana de 2025)':'contra fecha')+'. Cumpl. = venta ÷ ppto acumulado a la fecha (el de hoy, repartido por hora).</p></div>';return h}
+function render(){const a=$('#app');a.innerHTML=view==='dia'?renderDia():view==='mes'?renderMes():renderHome()}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.go){const g=b.dataset.go;sub='gen';location.hash=g==='home'?'':g;if(g==='home')route();return}
+  if(b.dataset.mode){mode=b.dataset.mode;render()}
+  if(b.dataset.sub){sub=b.dataset.sub;render()}
+  if(b.dataset.day){day=+b.dataset.day;render()}});
+function route(){const h=location.hash.slice(1);view=h==='dia'||h==='mes'?h:'home';render();scrollTo(0,0)}
+addEventListener('hashchange',route);
+async function load(){try{let j=null;if(window.DATA_URL){try{const r=await fetch(window.DATA_URL+'?t='+Date.now());if(r.ok)j=await r.json()}catch(e){}}
+    if(!j||!j.days){const r=await fetch('../live.json?'+Date.now(),{cache:'no-store'});j=await r.json()}
+    LV=j;upd=j.upd||upd;if(B)render()}catch(e){}}
+(async()=>{B=await (await fetch('base.json')).json();await load();route();setInterval(load,5*60e3)})();
+}</script>
+</body></html>
