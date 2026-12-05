@@ -59,6 +59,12 @@ tr.tot td{font-weight:800;border-bottom:0}
 .p{display:inline-block;min-width:62px;text-align:center;padding:3px 8px;border-radius:999px;font-weight:700;font-size:13px}
 .p.g{background:var(--gS);color:var(--g)}.p.a{background:var(--aS);color:var(--a)}.p.r{background:var(--rS);color:var(--r)}.p.n{background:#f1f2f4;color:var(--mut)}
 .note{color:var(--mut);font-size:13px;margin-top:12px}
+.fils{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px;scrollbar-width:none}
+.fils button{flex:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;font-weight:600;font-size:14px;color:#374151;min-height:38px}
+.fils button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+th .sh{border:0;background:none;padding:0;font:inherit;color:inherit;letter-spacing:inherit}th .sh.on{color:var(--blue)}
+.img{display:block;width:100%;margin-top:14px;border:0;border-radius:14px;background:var(--blue);color:#fff;font-weight:700;font-size:16px;padding:14px;min-height:48px}
+#cap{background:var(--bg)}.capH{display:none}#cap.shooting{background:#fff;padding:18px;width:720px}#cap.shooting .capH{display:block;background:var(--blue);color:#fff;font-weight:800;font-size:18px;padding:14px 16px;border-radius:10px;margin-bottom:12px}#cap.shooting td{font-size:15px}#cap.shooting .kpis{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
 .soon{background:#fff;border:1px dashed #c7cbe0;border-radius:14px;padding:28px 18px;text-align:center;color:var(--mut)}
 @media(max-width:560px){.kpis{grid-template-columns:1fr 1fr}td,th{padding:9px 4px}td{font-size:14px}.p{min-width:52px;padding:3px 6px;font-size:12px}.hide-s{display:none}}
 </style>
@@ -66,7 +72,12 @@ tr.tot td{font-weight:800;border-bottom:0}
 const OFF=-5*3600e3,bog=()=>new Date(Date.now()+OFF);
 const DOW=['dom','lun','mar','mié','jue','vie','sáb'];
 const dow26=d=>DOW[new Date(Date.UTC(2026,11,d)).getUTCDay()],dow25=d=>DOW[new Date(Date.UTC(2025,11,d)).getUTCDay()];
-let B=null,LV={days:{}},upd=null,view='home',sub='gen',mode='dia',day=null;
+let B=null,LV={days:{}},upd=null,view='home',sub='gen',mode='dia',day=null,fil='todas',sortK='cr',sortD=-1;
+const CITY={'006':'Tunja','053':'Tunja','358':'Tunja','241':'Boyacá','243':'Boyacá','221':'Ibagué','227':'Ibagué','237':'Ibagué','279':'Girardot'};const city=c=>CITY[c]||'Bogotá';
+const FILS=[['todas','Todas'],['crecen','Crecen'],['decrecen','Decrecen'],['nocumplen','No cumplen'],['Bogotá','Bogotá'],['Tunja','Tunja'],['Boyacá','Sogamoso y Duitama'],['Ibagué','Ibagué'],['Girardot','Girardot']];
+const pass=r=>fil==='todas'||(fil==='crecen'?r.cr!=null&&r.cr>=0:fil==='decrecen'?r.cr!=null&&r.cr<0:fil==='nocumplen'?r.cu!=null&&r.cu<1:city(r.s.c)===fil);
+const filBar=()=>'<div class="fils">'+FILS.map(([k,l])=>'<button data-fil="'+k+'" class="'+(fil===k?'on':'')+'">'+l+'</button>').join('')+'</div>';
+const imgBtn='<button class="img" data-img="1">📷 Imagen</button>';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const M=v=>v==null||!isFinite(v)?'–':'$'+(Math.abs(v)>=1e6?(v/1e6).toLocaleString('es-CO',{minimumFractionDigits:1,maximumFractionDigits:1})+'M':Math.round(v/1e3)+' mil');
@@ -105,9 +116,10 @@ const sumR=rows=>{const z={v:0,v25:0,pc:0,pM:0,pp:0};rows.forEach(r=>{z.v+=r.v;z
 const segMode=()=>'<div class="seg" role="group" aria-label="Comparativo 2025"><button data-mode="dia" class="'+(mode==='dia'?'on':'')+'">Contra día</button><button data-mode="fecha" class="'+(mode==='fecha'?'on':'')+'">Contra fecha</button></div>';
 const segSub=(a,b)=>'<div class="seg" role="group"><button data-sub="gen" class="'+(sub==='gen'?'on':'')+'">'+a+'</button><button data-sub="ind" class="'+(sub==='ind'?'on':'')+'">'+b+'</button></div>';
 const band=(t,p)=>'<div class="band"><div class="top"><button class="back" data-go="home">← Inicio</button></div><h1>'+t+'</h1><p>'+p+'</p></div>';
-const table=(rows,z,mes)=>'<table><thead><tr><th>Tienda</th><th>Venta</th><th>2025</th><th>Crec.</th><th>Cumpl.</th></tr></thead><tbody>'+
-  rows.sort((a,b)=>(b.cr??-9)-(a.cr??-9)).map(r=>'<tr><td>'+r.s.c+' '+esc(r.s.n)+'</td><td>'+M(r.v)+'</td><td class="m">'+M(r.v25)+'</td><td><span class="p '+tC(r.cr)+'">'+SG(r.cr)+'</span></td><td><span class="p '+tP(r.cu)+'">'+PC(r.cu)+'</span></td></tr>').join('')+
-  '<tr class="tot"><td>Total zona</td><td>'+M(z.v)+'</td><td>'+M(z.v25)+'</td><td><span class="p '+tC(z.cr)+'">'+SG(z.cr)+'</span></td><td><span class="p '+tP(z.cu)+'">'+PC(z.cu)+'</span></td></tr></tbody></table>';
+const TH=(k,l)=>'<th><button class="sh'+(sortK===k?' on':'')+'" data-sort="'+k+'">'+l+(sortK===k?(sortD<0?' ▼':' ▲'):'')+'</button></th>';
+const table=(rows,z,mes)=>'<table><thead><tr>'+TH('n','Tienda')+TH('v','Venta')+TH('v25','2025')+TH('cr','Crec.')+TH('cu','Cumpl.')+'</tr></thead><tbody>'+
+  rows.sort((a,b)=>{if(sortK==='n')return sortD*(a.s.n<b.s.n?1:-1);return sortD*((a[sortK]??-1e18)-(b[sortK]??-1e18))}).map(r=>'<tr><td>'+r.s.c+' '+esc(r.s.n)+'</td><td>'+M(r.v)+'</td><td class="m">'+M(r.v25)+'</td><td><span class="p '+tC(r.cr)+'">'+SG(r.cr)+'</span></td><td><span class="p '+tP(r.cu)+'">'+PC(r.cu)+'</span></td></tr>').join('')+
+  '<tr class="tot"><td>'+(fil==='todas'?'Total zona':'Total')+'</td><td>'+M(z.v)+'</td><td>'+M(z.v25)+'</td><td><span class="p '+tC(z.cr)+'">'+SG(z.cr)+'</span></td><td><span class="p '+tP(z.cu)+'">'+PC(z.cu)+'</span></td></tr></tbody></table>';
 function renderHome(){const D=lastDay();const R=D?dayRows(D,'dia'):null,Q=D?monthRows(D,'dia'):null;const z=R?sumR(R.rows):null,y=Q?sumR(Q.rows):null;
   return '<div class="band"><h1>Zona · diciembre 2026</h1><p>'+(R?'Último informe: '+dow26(D)+' '+D+' · '+hh(R.t):'Sin informes todavía')+'</p></div><div class="wrap"><div class="home">'+
   '<button class="hc" data-go="dia"><div class="k">DÍA</div><h2>'+(R?dow26(D)+' '+D+' de diciembre':'Hoy')+'</h2><div class="row"><div><small>Venta</small><b>'+M(z&&z.v)+'</b></div><div><small>Crec. vs 2025</small><b class="">'+SG(z&&z.cr)+'</b></div><div><small>Cumpl.</small><b>'+PC(z&&z.cu)+'</b></div></div><div class="go">Ver el día →</div></button>'+
@@ -119,23 +131,34 @@ function renderDia(){const L=lastDay()||1;if(day==null||day>L)day=L;const R=dayR
   h+='<div class="ctl">'+segSub('Generalidad','Indicadores')+(sub==='gen'?segMode():'')+'</div>';
   if(sub==='ind')return h+'<div class="soon"><b>Indicadores del día</b><br>Conversión, UPT, ticket, crédito y CRM. Lo armamos cuando tengamos definidos los informes.</div></div>';
   if(!R)return h+'<div class="soon">Todavía no hay informes de este día.</div></div>';
-  const z=sumR(R.rows);
-  h+='<div class="kpis"><div class="kpi"><small>VENTA ZONA</small><b>'+M(z.v)+'</b><em>2025: '+M(z.v25)+'</em></div><div class="kpi"><small>CREC. VS 2025</small><b class="'+tC(z.cr)+'">'+SG(z.cr)+'</b><em>'+(mode==='dia'?'contra día':'contra fecha')+'</em></div><div class="kpi"><small>CUMPL. PPTO '+(R.closed?'DEL DÍA':'AL CORTE')+'</small><b class="'+tP(z.cu)+'">'+PC(z.cu)+'</b><em>Ppto del día: '+M(z.pp)+'</em></div></div>';
-  h+=table(R.rows,z)+'<p class="note">Crec. = venta ÷ venta 2025 a la misma hora − 1. Cumpl. = venta ÷ (ppto del día × % que 2025 llevaba vendido a esta hora, día con día).</p></div>';return h}
+  const rowsF=R.rows.filter(pass),z=sumR(rowsF);
+  h+=filBar()+'<div id="cap"><div class="capH">Zona · '+dow26(day)+' '+day+' de diciembre · '+(R.closed?'cierre':'corte '+hh(R.t))+' · '+(mode==='dia'?'contra día':'contra fecha')+(fil!=='todas'?' · '+FILS.find(f=>f[0]===fil)[1]:'')+'</div><div class="kpis"><div class="kpi"><small>VENTA ZONA</small><b>'+M(z.v)+'</b><em>2025: '+M(z.v25)+'</em></div><div class="kpi"><small>CREC. VS 2025</small><b class="'+tC(z.cr)+'">'+SG(z.cr)+'</b><em>'+(mode==='dia'?'contra día':'contra fecha')+'</em></div><div class="kpi"><small>CUMPL. PPTO '+(R.closed?'DEL DÍA':'AL CORTE')+'</small><b class="'+tP(z.cu)+'">'+PC(z.cu)+'</b><em>Ppto del día: '+M(z.pp)+'</em></div></div>';
+  h+=table(rowsF,z)+'</div>'+imgBtn+'<p class="note">Crec. = venta ÷ venta 2025 a la misma hora − 1. Cumpl. = venta ÷ (ppto del día × % que 2025 llevaba vendido a esta hora, día con día).</p></div>';return h}
 function renderMes(){const D=lastDay();const Q=D?monthRows(D,mode):null;
   let h=band('Mes · acumulado diciembre',Q?'Del 1 al '+D+' de diciembre · '+(Q.closed?'cierre':'corte '+hh(Q.t))+' del '+D+' · '+(mode==='dia'?'contra día':'contra fecha'):'Sin informes')+'<div class="wrap">';
   h+='<div class="ctl">'+segSub('Generalidad','Indicadores acumulados')+(sub==='gen'?segMode():'')+'</div>';
   if(sub==='ind')return h+'<div class="soon"><b>Indicadores acumulados</b><br>Los armamos cuando tengamos definidos los informes.</div></div>';
   if(!Q)return h+'<div class="soon">Todavía no hay informes.</div></div>';
-  const z=sumR(Q.rows);
-  h+='<div class="kpis"><div class="kpi"><small>VENTA MES</small><b>'+M(z.v)+'</b><em>2025: '+M(z.v25)+'</em></div><div class="kpi"><small>CREC. VS 2025</small><b class="'+tC(z.cr)+'">'+SG(z.cr)+'</b><em>'+(mode==='dia'?'contra día':'contra fecha')+'</em></div><div class="kpi"><small>CUMPL. PPTO A LA FECHA</small><b class="'+tP(z.cu)+'">'+PC(z.cu)+'</b><em>Ppto a la fecha: '+M(z.pc)+'</em></div><div class="kpi"><small>AVANCE PPTO MES</small><b>'+PC(z.pM?z.v/z.pM:null)+'</b><em>Falta '+M(Math.max(z.pM-z.v,0))+' de '+M(z.pM)+'</em></div></div>';
-  h+=table(Q.rows,z,true)+'<p class="note">Mes = cierres de cada día + el último corte de hoy. 2025 '+(mode==='dia'?'contra día (cada día contra el mismo día de la semana de 2025)':'contra fecha')+'. Cumpl. = venta ÷ ppto acumulado a la fecha (el de hoy, repartido por hora).</p></div>';return h}
+  const rowsF=Q.rows.filter(pass),z=sumR(rowsF);
+  h+=filBar()+'<div id="cap"><div class="capH">Zona · acumulado del 1 al '+D+' de diciembre · '+(Q.closed?'cierre':'corte '+hh(Q.t))+' · '+(mode==='dia'?'contra día':'contra fecha')+(fil!=='todas'?' · '+FILS.find(f=>f[0]===fil)[1]:'')+'</div><div class="kpis"><div class="kpi"><small>VENTA MES</small><b>'+M(z.v)+'</b><em>2025: '+M(z.v25)+'</em></div><div class="kpi"><small>CREC. VS 2025</small><b class="'+tC(z.cr)+'">'+SG(z.cr)+'</b><em>'+(mode==='dia'?'contra día':'contra fecha')+'</em></div><div class="kpi"><small>CUMPL. PPTO A LA FECHA</small><b class="'+tP(z.cu)+'">'+PC(z.cu)+'</b><em>Ppto a la fecha: '+M(z.pc)+'</em></div><div class="kpi"><small>AVANCE PPTO MES</small><b>'+PC(z.pM?z.v/z.pM:null)+'</b><em>Falta '+M(Math.max(z.pM-z.v,0))+' de '+M(z.pM)+'</em></div></div>';
+  h+=table(rowsF,z,true)+'</div>'+imgBtn+'<p class="note">Mes = cierres de cada día + el último corte de hoy. 2025 '+(mode==='dia'?'contra día (cada día contra el mismo día de la semana de 2025)':'contra fecha')+'. Cumpl. = venta ÷ ppto acumulado a la fecha (el de hoy, repartido por hora).</p></div>';return h}
 function render(){const a=$('#app');a.innerHTML=view==='dia'?renderDia():view==='mes'?renderMes():renderHome()}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.go){const g=b.dataset.go;sub='gen';location.hash=g==='home'?'':g;if(g==='home')route();return}
   if(b.dataset.mode){mode=b.dataset.mode;render()}
   if(b.dataset.sub){sub=b.dataset.sub;render()}
-  if(b.dataset.day){day=+b.dataset.day;render()}});
+  if(b.dataset.day){day=+b.dataset.day;render()}
+  if(b.dataset.fil){fil=b.dataset.fil;render()}
+  if(b.dataset.sort){const k=b.dataset.sort;if(sortK===k)sortD=-sortD;else{sortK=k;sortD=k==='n'?1:-1}render()}
+  if(b.dataset.img)shot(b)});
+async function shot(btn){const el=document.getElementById('cap');if(!el)return;const t0=btn.textContent;btn.textContent='Generando…';btn.disabled=true;
+  try{if(!window.html2canvas){await new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';sc.onload=ok;sc.onerror=ko;document.head.appendChild(sc)})}
+    el.classList.add('shooting');const c=await html2canvas(el,{scale:2,backgroundColor:'#ffffff'});el.classList.remove('shooting');
+    const blob=await new Promise(r=>c.toBlob(r,'image/png'));const name='zona-'+(view==='dia'?'dia-'+day:'mes')+'.png';const f=new File([blob],name,{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'Zona diciembre'})}catch(e){}}
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}}
+  catch(e){alert('No se pudo generar la imagen')}
+  btn.textContent=t0;btn.disabled=false}
 function route(){const h=location.hash.slice(1);view=h==='dia'||h==='mes'?h:'home';render();scrollTo(0,0)}
 addEventListener('hashchange',route);
 async function load(){try{let j=null;if(window.DATA_URL){try{const r=await fetch(window.DATA_URL+'?t='+Date.now());if(r.ok)j=await r.json()}catch(e){}}
