@@ -711,7 +711,7 @@ let userDay=false;
 function autoDay(){if(userDay)return;const td=Math.max(1,Math.min(25,today()||1));if(cutsOf(td).length){day=td;return}let k=td-1;while(k>=1&&!cutsOf(k).length)k--;day=k>=1?k:td}
 const DATA_URL=window.DATA_URL||'';let lastUpd=null;
 async function getLive(){if(DATA_URL){try{const r=await fetch(DATA_URL+'?t='+Date.now());if(r.ok){const j=await r.json();if(j&&j.days)return j}}catch(e){}}const r=await fetch('live.json?'+Date.now(),{cache:'no-store'});return r.json()}
-async function loadLive(){try{const j=await getLive();if(j.upd&&j.upd===lastUpd&&LV.days&&Object.keys(LV.days).length)return;lastUpd=j.upd||null;LV=j;autoDay();if(cutIx==null&&!playing)render();showWin();showPrem()}catch(e){$('status').textContent='No se pudieron cargar los cortes; intenta recargar.'}}
+async function loadLive(){try{const j=await getLive();if(j.upd&&j.upd===lastUpd&&LV.days&&Object.keys(LV.days).length)return;lastUpd=j.upd||null;LV=j;try{const dd=Object.keys(j.days).map(Number).sort((a,b)=>b-a)[0];const cs=j.days[dd].cuts;window.LASTCUT={d:dd,t:cs[cs.length-1].t}}catch(e){}autoDay();if(cutIx==null&&!playing)render();showWin();showPrem()}catch(e){$('status').textContent='No se pudieron cargar los cortes; intenta recargar.'}}
 fetch('static.json').then(r=>r.json()).then(s=>{ST=s;try{const st=JSON.parse(localStorage.getItem('conc-q')||'""');if(st){q=st;$('q').value=st;$('sbx').classList.add('open')}}catch(e){}return loadLive()}).catch(()=>{$('status').textContent='No se pudieron cargar los datos.'});
 $('q').addEventListener('change',()=>{try{localStorage.setItem('conc-q',JSON.stringify(q))}catch(e){}});
 setInterval(loadLive,5*60e3);
@@ -776,13 +776,14 @@ body.gated{overflow:hidden}</style>
 </div></div>
 <script>{
 const EVERY=120,OFF=-5*3600e3;let seen=0;
-const REP=[];for(let h=11;h<=(window.NO_FREEZE?22:20);h++)REP.push(h*60+13);
+const REP=[];for(let h=11;h<=(window.NO_FREEZE?22:20);h++)REP.push(h*60+7);
 const nx=document.getElementById('nx'),tEl=document.getElementById('nxt'),dEl=document.getElementById('nxd');
 let idleT=null,tickT=null,open=false,lastS=-1,arrivedAt=0;
 const bog=()=>new Date(Date.now()+OFF);
 const hm=m=>{m=((m%1440)+1440)%1440;let h=Math.floor(m/60),mi=m%60;const ap=h<12?'a. m.':'p. m.';h=h%12||12;return h+':'+String(mi).padStart(2,'0')+' '+ap};
 function nextTarget(){const b=bog();const ms=b.getUTCHours()*3600e3+b.getUTCMinutes()*60e3+b.getUTCSeconds()*1e3+b.getUTCMilliseconds();const day0=Date.now()-ms;
-for(let k=0;k<2;k++)for(const r of REP){const t=day0+k*864e5+(r+10)*60e3;if(t>Date.now())return{t,rep:r,first:r===REP[0]}}return null}
+const LC=window.LASTCUT,hoy=b.getUTCDate();
+for(let k=0;k<2;k++)for(const r of REP){const t=day0+k*864e5+r*60e3;const ya=k===0&&LC&&LC.d===hoy&&LC.t>=Math.floor(r/60);if(t>Date.now()&&!ya)return{t,rep:r,first:r===REP[0]}}return null}
 function contestOver(){const b=bog();return b.getUTCFullYear()>2026||(b.getUTCMonth()===11&&(b.getUTCDate()>25||(b.getUTCDate()===25&&b.getUTCHours()*60+b.getUTCMinutes()>REP[REP.length-1]+10)))}
 const unit=(v,l,c)=>'<div class="nu'+(c?' '+c:'')+'"><b>'+String(v).padStart(2,'0')+'</b><small>'+l+'</small></div>';
 function draw(){const n=nextTarget();if(!n)return;let s=Math.max(0,Math.round((n.t-Date.now())/1000));
