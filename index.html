@@ -364,7 +364,7 @@ function openCard(c){const cs=cutsOf(day);if(!cs.length)return;const R=rank(day)
   $('scb').innerHTML='<div class="scl">'+(R.fin?'<span class="scf">Resultado al cierre</span>':'<span class="live"><i></i>En vivo</span><span>Corte '+hh(R.t)+'</span>')+'</div>'+
    '<div class="scc">'+c+'</div><h2 id="scT">'+esc(r.n)+'</h2><div class="scg">Grupo '+g+' · '+esc(RETO[type][0])+'</div>'+
    '<div class="scbox t'+tone+'"><div class="scpos">'+(r.pos||'–')+'</div><div><b>'+head+'</b><p>'+esc(msg)+'</p></div></div>'+
-   '<div class="scstats"><div><span>Venta</span><b>'+M(r.v)+'</b></div>'+(r.gr!=null?'<div><span>Vs 2025</span><b class="'+(r.gr>=0?'up':'dn')+'">'+GR(r.gr)+'</b></div>':'')+(r.cum!=null?'<div><span>Ppto</span><b>'+PC(r.cum)+'</b></div>':'')+(!R.fin&&r.proj&&!B?'<div><span>Proyección</span><b>'+M(r.proj)+'</b></div>':'')+'</div>'+
+   '<div class="scstats"><div><span>Venta</span><b>'+M(r.v)+'</b></div>'+(r.gr!=null&&type!=='C'?'<div><span>Vs 2025</span><b class="'+(r.gr>=0?'up':'dn')+'">'+GR(r.gr)+'</b></div>':'')+(r.cum!=null?'<div><span>'+(type==='C'?'Ppto del día':'Ppto')+'</span><b>'+PC(r.cum)+'</b></div>':'')+(type==='C'&&r.P!=null?'<div><span>'+(r.v>=r.P?'Ppto cumplido':'Faltan')+'</span><b>'+(r.v>=r.P?'✓':M(r.P-r.v))+'</b></div>':'')+(!R.fin&&r.proj&&!B&&type!=='C'?'<div><span>Proyección</span><b>'+M(r.proj)+'</b></div>':'')+'</div>'+
    (above.length?'<div class="scab"><span>'+(r.pos?'Van por encima tuyo':'En zona de premio')+'</span>'+above.map(x=>'<div><em>'+x.pos+'</em><b>'+esc(x.n)+'</b><i>'+(B?PC(x.cum,1):M(x.v))+'</i></div>').join('')+'</div>':'')+
    '<div class="scfoot"><svg class="hg" viewBox="0 0 24 32" aria-hidden="true"><path d="M4 2h16M4 30h16M6 2c0 8 12 8 12 14S6 22 6 30M18 2c0 8-12 8-12 14s12 6 12 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="sand" d="M9 26c1-3 5-3 6 0z" fill="currentColor"/></svg><span>'+ph+'</span></div>';
   const sc=$('scard');sc.hidden=false;document.body.style.overflow='hidden';
@@ -653,15 +653,15 @@ function render(){
     const rowsH=G.rows.map((r,i)=>{const me=qq&&(nrm(r.n).includes(qq)||r.c.includes(qq));
       const mv=r.pos&&pm[r.c]?pm[r.c]-r.pos:null;const mvH=mv?'<span class="mv '+(mv>0?'up':'dn')+'">'+(mv>0?'▲':'▼')+Math.abs(mv)+'</span>':'';
       const big=R.type==='B'?PC(r.cum,1):M(r.v);
-      const smallV=R.type==='B'?M(r.v):(r.gr!=null?'<span class="'+(r.gr>=0?'up':'dn')+'">'+GR(r.gr)+'</span>':(r.cum!=null?PC(r.cum)+' ppto':''));
+      const smallV=R.type==='B'?M(r.v):R.type==='C'?(r.cum!=null?PC(r.cum)+' del ppto':''):(r.gr!=null?'<span class="'+(r.gr>=0?'up':'dn')+'">'+GR(r.gr)+'</span>':(r.cum!=null?PC(r.cum)+' ppto':''));
       const sub=[];
       if(r.pos){if(r.win)sub.push('<span class="p py">'+(R.fin?'🏆 Ganadora':'En zona de premio')+'</span>');
         if(r.toUp!=null)sub.push('Para subir: '+(R.type==='B'?(r.toUp*100).toFixed(1).replace('.',',')+' pts':M(r.toUp)));
         if(r.lead!=null&&r.win)sub.push('Ventaja: '+(R.type==='B'?(r.lead*100).toFixed(1).replace('.',',')+' pts':M(r.lead)));
         if(!r.win&&G.lastWin&&R.type!=='B')sub.push('A '+M(G.lastWin.metric-r.metric)+' del premio');
-        if(r.noc)sub.push('<span class="p py">sin comparativo: va por ppto</span>');if(r.short)sub.push('<span class="p py">necesita llegar al 100% del ppto</span>');if(r.wild)sub.push('<b>⭐ Entra como mejor tercero</b>');}
+        if(r.noc)sub.push('<span class="p py">sin comparativo: va por ppto</span>');if(r.short)sub.push('<span class="p py">necesita llegar al 100% del ppto</span>');if(r.wild)sub.push('<b>⭐ Entra como mejor tercero</b>');if(R.type==='C'&&r.P!=null)sub.push('<span class="up">✓ Ppto del día cumplido</span>');}
       else{sub.push('<span class="p pr">No clasifica</span> '+esc(r.why));if(r.threat)sub.push('<b class="dn">⚠ si clasifica, entra al premio</b>')}
-      if(!R.fin&&r.proj&&R.type!=='B')sub.push('Proyección: '+M(r.proj));
+      if(!R.fin&&r.proj&&R.type!=='B'&&R.type!=='C')sub.push('Proyección: '+M(r.proj));
       const line=r.pos===G.W&&G.ok.length>G.W?'<div class="line">línea de premio</div>':'';
       return '<div class="r'+(r.win?' win':'')+(r.pos?'':' out')+(me?' me':'')+'" data-k="'+r.c+'"><div class="pos">'+(r.pos||'–')+'</div><div class="nm">'+esc(r.n)+' <small>'+r.c+'</small>'+mvH+'</div><div class="val">'+big+'<small>'+smallV+'</small></div><div class="sub">'+sub.join(' · ')+'</div></div>'+line}).join('');
     const isOpen=OPENG.has(g)||grp===g||!!qq;
@@ -776,7 +776,7 @@ body.gated{overflow:hidden}</style>
 </div></div>
 <script>{
 const EVERY=120,OFF=-5*3600e3;let seen=0;
-const REP=[];for(let h=11;h<=20;h++)REP.push(h*60+13);
+const REP=[];for(let h=11;h<=(window.NO_FREEZE?22:20);h++)REP.push(h*60+13);
 const nx=document.getElementById('nx'),tEl=document.getElementById('nxt'),dEl=document.getElementById('nxd');
 let idleT=null,tickT=null,open=false,lastS=-1,arrivedAt=0;
 const bog=()=>new Date(Date.now()+OFF);
