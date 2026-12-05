@@ -387,7 +387,8 @@ function reveal(){if(booted)return;booted=true;const m=$('main');const rm=matchM
 // ---- cálculo ----
 function cum(h,t){if(!h)return null;let c=0;const f=Math.floor(t);for(let i=0;i<24;i++){if(i<f)c+=h[i];else if(i===f)c+=h[i]*(t-f)}return c}
 const tot=h=>h?h.reduce((a,b)=>a+b,0):null;
-function cutsOf(d){const x=LV.days[String(d)];if(!x)return[];return Date.now()<revealAt(d)?x.cuts.filter(c=>c.t<=20.75):x.cuts}
+const NOFREEZE=!!window.NO_FREEZE;
+function cutsOf(d){const x=LV.days[String(d)];if(!x)return[];return !NOFREEZE&&Date.now()<revealAt(d)?x.cuts.filter(c=>c.t<=20.75):x.cuts}
 function rank(d,ci){
   const cs=cutsOf(d);if(!cs.length)return null;const C=cs[ci??cs.length-1];const t=C.t;const fin=isClosed(d);const type=ST.cal[d];
   const pp=ST.ppto[String(d)]||null;const needP=type==='B'||type==='C';
@@ -451,10 +452,10 @@ function openWin(d){winDay=d||lastClosed();if(location.hash!=='#ganadoras')locat
 
 const REVEAL_UTC_H=14,REVEAL_UTC_M=50;
 function revealAt(d){return Date.UTC(2026,11,d+1,REVEAL_UTC_H,REVEAL_UTC_M)}
-function frozen(d){const n=Date.now();if(n>=revealAt(d))return false;if(n>=Date.UTC(2026,11,d+1,1,45))return true;const x=LV.days[String(d)];return !!(x&&x.cuts&&x.cuts.some(c=>c.t>=20&&c.t<=20.75))}
+function frozen(d){if(window.NO_FREEZE)return false;const n=Date.now();if(n>=revealAt(d))return false;if(n>=Date.UTC(2026,11,d+1,1,45))return true;const x=LV.days[String(d)];return !!(x&&x.cuts&&x.cuts.some(c=>c.t>=20&&c.t<=20.75))}
 const WALL_N=44,WALL_S=[[420,1],[450,3],[480,10],[510,16],[540,24],[550,27],[560,31],[570,35],[580,39],[585,42],[590,44]];
 let wallSkip=false,wallT=null;
-function wallPend(){const td=today();const d=td-1;if(d<1||d>25)return null;if(Date.now()>=revealAt(d))return null;const x=LV.days[String(d)];return x&&x.cuts&&x.cuts.length?d:null}
+function wallPend(){if(window.NO_FREEZE)return null;const td=today();const d=td-1;if(d<1||d>25)return null;if(Date.now()>=revealAt(d))return null;const x=LV.days[String(d)];return x&&x.cuts&&x.cuts.length?d:null}
 function wallBroken(d){const b=new Date(Date.now()-5*3600e3);if(b.getUTCDate()!==d+1)return 0;const m=b.getUTCHours()*60+b.getUTCMinutes();let n=0;for(const [t,k] of WALL_S)if(m>=t)n=k;return Math.min(n,Date.now()>=revealAt(d)?WALL_N:WALL_N-3)}
 function wallOrder(d){const a=[...Array(WALL_N).keys()];let s=d*9301+49297;for(let i=a.length-1;i>0;i--){s=(s*9301+49297)%233280;const j=Math.floor(s/233280*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function wallCss(){if(document.getElementById('wallcss'))return;const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Permanent+Marker&display=swap';document.head.appendChild(l);
