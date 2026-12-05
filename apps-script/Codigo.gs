@@ -16,10 +16,12 @@ const DIA_MAX = 25;                   // último día del concurso
 const HOJA_BASE = 'Base';
 const HOJA_LOG = 'Procesados';
 const CACHE_SEG = 300;                // los datos se guardan en memoria 5 min
+const HOJA_ID = '1XoxAxrz1lmGIZI3VEJcaPQI7s6gkHcg7GXY0rFlz_JY'; // hoja "Concurso diciembre – Base"
+const libro_ = () => SpreadsheetApp.openById(HOJA_ID);
 
 /** Ejecutar una vez: crea las hojas, carga todo lo del 1 de diciembre a hoy y programa la revisión cada 5 min. */
 function instalar() {
-  const ss = SpreadsheetApp.getActive();
+  const ss = libro_();
   ss.setSpreadsheetTimeZone('America/Bogota');
   hoja_(HOJA_BASE, ['Dia', 'Hora corte', 'Enviado', 'Codigo', 'Tienda', 'Venta dia']);
   hoja_(HOJA_LOG, ['Id correo', 'Enviado', 'Dia', 'Hora corte', 'Tiendas', 'Leido']);
@@ -40,8 +42,8 @@ function revisar(todo) {
       th.getMessages().forEach(m => { if (!hechos.has(m.getId())) nuevos.push(m); }));
     if (!nuevos.length) return;
 
-    const base = SpreadsheetApp.getActive().getSheetByName(HOJA_BASE);
-    const log = SpreadsheetApp.getActive().getSheetByName(HOJA_LOG);
+    const base = libro_().getSheetByName(HOJA_BASE);
+    const log = libro_().getSheetByName(HOJA_LOG);
     const ya = cortesExistentes_(base);
     let cambio = false;
     nuevos.sort((a, b) => a.getDate() - b.getDate()).forEach(m => {
@@ -82,7 +84,7 @@ function leerInforme_(txt) {
 
 /** Arma el JSON que lee la página: {upd, days:{dia:{cuts:[{t, s:{codigo:venta}}]}}} y lo deja guardado. */
 function publicar_() {
-  const base = SpreadsheetApp.getActive().getSheetByName(HOJA_BASE);
+  const base = libro_().getSheetByName(HOJA_BASE);
   const n = base.getLastRow() - 1;
   const days = {};
   if (n > 0) {
@@ -121,13 +123,13 @@ function doGet() {
 
 // ---- utilidades ----
 function hoja_(nombre, enc) {
-  const ss = SpreadsheetApp.getActive();
+  const ss = libro_();
   let h = ss.getSheetByName(nombre);
   if (!h) { h = ss.insertSheet(nombre); h.appendRow(enc); h.setFrozenRows(1); h.getRange(1, 1, 1, enc.length).setFontWeight('bold'); }
   return h;
 }
 function leidos_() {
-  const h = SpreadsheetApp.getActive().getSheetByName(HOJA_LOG);
+  const h = libro_().getSheetByName(HOJA_LOG);
   const n = h.getLastRow() - 1;
   return n > 0 ? h.getRange(2, 1, n, 1).getValues().map(r => String(r[0])) : [];
 }
