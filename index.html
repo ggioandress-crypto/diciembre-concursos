@@ -716,6 +716,9 @@ async function loadLive(){try{const j=await getLive();if(j.upd&&j.upd===lastUpd&
 fetch('static.json').then(r=>r.json()).then(s=>{ST=s;try{const st=JSON.parse(localStorage.getItem('conc-q')||'""');if(st){q=st;$('q').value=st;$('sbx').classList.add('open')}}catch(e){}return loadLive()}).catch(()=>{$('status').textContent='No se pudieron cargar los datos.'});
 $('q').addEventListener('change',()=>{try{localStorage.setItem('conc-q',JSON.stringify(q))}catch(e){}});
 setInterval(loadLive,5*60e3);
+// cerca de cada informe (minutos 2 a 15 de la hora) revisa cada minuto si ya llegó el corte de esa hora; y al volver a la pestaña
+setInterval(()=>{const b=new Date(Date.now()-5*3600e3),m=b.getUTCMinutes(),h=b.getUTCHours(),LC=window.LASTCUT;const need=h>=11&&h<=23&&(!LC||LC.d!==b.getUTCDate()||LC.t<h);if(m>=2&&m<=15&&need&&!document.hidden)loadLive()},60e3);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadLive()});
 }
 </script>
 <style>#gate{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:24px;text-align:center;color:#f6f0e4;font-family:Inter,system-ui,sans-serif;background:radial-gradient(70vmax 55vmax at 15% 0%,rgba(232,56,79,.42),transparent 60%),radial-gradient(70vmax 60vmax at 100% 100%,rgba(155,135,214,.45),transparent 60%),linear-gradient(170deg,#0a1330 0%,#121d4a 55%,#1d2660 100%);transition:opacity .55s ease,transform .55s ease;-webkit-user-select:none;user-select:none;touch-action:manipulation}
