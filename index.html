@@ -275,7 +275,7 @@ input[type=search]{min-height:44px;font:16px Inter,sans-serif;padding:0 16px;bor
 .val small{display:block;font-size:12.5px;font-weight:600}
 .up{color:var(--grn)}.dn{color:var(--rd)}
 .p{display:inline-block;padding:1px 9px;border-radius:99px;font-weight:600;font-size:12.5px}
-.pg{background:var(--grnS);color:var(--grn)}.pr{background:var(--rdS);color:var(--rd)}.py{background:var(--grnS);color:var(--grn)}
+.pg{background:var(--grnS);color:var(--grn)}.pr{background:var(--rdS);color:var(--rd)}.py{background:var(--grnS);color:var(--grn)}.pa{background:#fbf1d6;color:#8a6413}
 .line{display:flex;align-items:center;gap:8px;padding:4px 18px;color:var(--acc);font-weight:700;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase}
 .line::before,.line::after{content:"";flex:1;height:1px;background:repeating-linear-gradient(90deg,var(--acc) 0 6px,transparent 6px 11px)}
 .mv{font-size:12px;font-weight:700;margin-left:4px}
@@ -657,10 +657,10 @@ function render(){
       const smallV=R.type==='B'?M(r.v):R.type==='C'?(r.cum!=null?PC(r.cum)+' del ppto':''):(r.gr!=null?'<span class="'+(r.gr>=0?'up':'dn')+'">'+GR(r.gr)+'</span>':(r.cum!=null?PC(r.cum)+' ppto':''));
       const sub=[];
       if(r.pos){if(r.win)sub.push('<span class="p py">'+(R.fin?'🏆 Ganadora':'En zona de premio')+'</span>');
-        if(r.toUp!=null)sub.push('Para subir: '+(R.type==='B'?(r.toUp*100).toFixed(1).replace('.',',')+' pts':M(r.toUp)));
-        if(r.lead!=null&&r.win)sub.push('Ventaja: '+(R.type==='B'?(r.lead*100).toFixed(1).replace('.',',')+' pts':M(r.lead)));
+        if(r.toUp!=null)sub.push('Para subir: '+(R.type==='B'?(r.P?M(r.toUp*r.P):(r.toUp*100).toFixed(1).replace('.',',')+' pts'):M(r.toUp)));
+        if(r.lead!=null&&r.win)sub.push('Ventaja: '+(R.type==='B'?(r.P?M(r.lead*r.P):(r.lead*100).toFixed(1).replace('.',',')+' pts'):M(r.lead)));
         if(!r.win&&G.lastWin&&R.type!=='B')sub.push('A '+M(G.lastWin.metric-r.metric)+' del premio');
-        if(r.noc)sub.push('<span class="p py">sin comparativo: va por ppto</span>');if(r.short)sub.push('<span class="p py">necesita llegar al 100% del ppto</span>');if(r.wild)sub.push('<b>⭐ Entra como mejor tercero</b>');if(R.type==='C'&&r.P!=null)sub.push('<span class="up">✓ Ppto del día cumplido</span>');}
+        if(r.noc)sub.push('<span class="p py">sin comparativo: va por ppto</span>');if(R.type==='B'&&r.P!=null)sub.push(r.v<r.P?'<span class="p pa">Le faltan '+M(r.P-r.v)+' para el 100%</span>':'<span class="up">✓ 100% del ppto</span>');if(r.wild)sub.push('<b>⭐ Entra como mejor tercero</b>');if(R.type==='C'&&r.P!=null)sub.push('<span class="up">✓ Ppto del día cumplido</span>');}
       else{sub.push('<span class="p pr">No clasifica</span> '+esc(r.why));if(r.threat)sub.push('<b class="dn">⚠ si clasifica, entra al premio</b>')}
       if(!R.fin&&r.proj&&R.type!=='B'&&R.type!=='C')sub.push('Proyección: '+M(r.proj));
       const line=r.pos===G.W&&G.ok.length>G.W?'<div class="line">línea de premio</div>':'';
