@@ -658,7 +658,7 @@ function render(){
     const rowsH=G.rows.map((r,i)=>{const me=qq&&(nrm(r.n).includes(qq)||r.c.includes(qq));
       const mv=r.pos&&pm[r.c]?pm[r.c]-r.pos:null;const mvH=mv?'<span class="mv '+(mv>0?'up':'dn')+'">'+(mv>0?'▲':'▼')+Math.abs(mv)+'</span>':'';
       const big=R.type==='B'?PC(r.cum,1):M(r.v);
-      const smallV=R.type==='B'?M(r.v):R.type==='C'?(r.cum!=null?PC(r.cum)+' del ppto':''):(r.gr!=null?'<span class="'+(r.gr>=0?'up':'dn')+'">'+GR(r.gr)+'</span>':(r.cum!=null?PC(r.cum)+' ppto':''));
+      const smallV=R.type==='B'?M(r.v):(r.fcp!=null&&(R.type==='A'||R.type==='F'))?'<span class="'+(r.fcp>=0?'up':'dn')+'">'+GR(r.fcp)+' vs día 2025</span>':R.type==='C'?(r.cum!=null?PC(r.cum)+' del ppto':''):(r.gr!=null?'<span class="'+(r.gr>=0?'up':'dn')+'">'+GR(r.gr)+'</span>':(r.cum!=null?PC(r.cum)+' ppto':''));
       const sub=[];
       if(r.pos){if(r.win)sub.push('<span class="p py">'+(R.fin?'🏆 Ganadora':'En zona de premio')+'</span>');
         if(r.toUp!=null)sub.push('Para subir: '+(R.type==='B'?(r.P?M(r.toUp*r.P):(r.toUp*100).toFixed(1).replace('.',',')+' pts'):M(r.toUp)));
