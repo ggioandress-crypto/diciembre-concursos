@@ -98,7 +98,7 @@ const hh=t=>{if(t>=23.4)return'cierre';let h=Math.floor(t),m=Math.round((t-h)*60
 // ---- datos ----
 const cum=(h,t)=>{if(!h)return 0;let c=0;const f=Math.floor(t);for(let i=0;i<24;i++){if(i<f)c+=h[i];else if(i===f)c+=h[i]*(t-f)}return c};
 const tot=h=>h?h.reduce((a,b)=>a+b,0):0;
-const cmp=(d,m)=>m==='dia'&&d<31?d+1:d; // día con día: mismo día de la semana (2026 d ↔ 2025 d+1)
+const cmp=(d,m)=>m==='dia'&&d<31&&d!==24&&d!==25?d+1:d; // 24, 25 y 31 siempre se comparan fecha con fecha // día con día: mismo día de la semana (2026 d ↔ 2025 d+1)
 const cmpLbl=(d,m)=>'vs '+dow25(cmp(d,m))+' '+cmp(d,m)+'-dic-25 ('+(m==='dia'?'contra día':'contra fecha')+')';
 const cuts=d=>{const x=LV.days[String(d)];return x&&x.cuts?x.cuts.slice().sort((a,b)=>a.t-b.t):[]};
 const today=()=>{const b=bog();return b.getUTCFullYear()===2026&&b.getUTCMonth()===11?b.getUTCDate():(b.getUTCFullYear()>2026?31:1)};

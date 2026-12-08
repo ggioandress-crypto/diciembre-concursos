@@ -398,7 +398,7 @@ function rank(d,ci){
   const out={};
   for(const g in ST.groups){
     const rows=ST.groups[g].filter(c=>!pp||pp[c]!=null).map(c=>{
-      const v=C.s[c]??0;const cd=type==='F'?d:d+1;const h=ST.h25[c]&&ST.h25[c][String(cd)];
+      const v=C.s[c]??0;const cd=(type==='F'||d===24||d===25||d===31)?d:d+1;const h=ST.h25[c]&&ST.h25[c][String(cd)];
       const c25=h?(fin?tot(h):cum(h,t)):null;const T25=h?tot(h):null;const share=h&&T25?cum(h,t)/T25:null;
       const P=pp&&pp[c]!=null?pp[c]:null;const sh=share??Math.min(t/22,1);const Pc=P!=null?((fin||needP)?P:P*sh):null;
       const r={c,n:ST.names[c]||c,v,c25,T25,P,Pc,gr:c25?v/c25-1:null,cum:Pc?v/Pc:null,proj:share&&share>0.05?v/share:null};
