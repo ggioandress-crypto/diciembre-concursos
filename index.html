@@ -275,7 +275,7 @@ input[type=search]{min-height:44px;font:16px Inter,sans-serif;padding:0 16px;bor
 .val small{display:block;font-size:12.5px;font-weight:600}
 .up{color:var(--grn)}.dn{color:var(--rd)}
 .p{display:inline-block;padding:1px 9px;border-radius:99px;font-weight:600;font-size:12.5px}
-.pg{background:var(--grnS);color:var(--grn)}.pr{background:var(--rdS);color:var(--rd)}.py{background:var(--grnS);color:var(--grn)}.pa{background:#fbf1d6;color:#8a6413}
+.pg{background:var(--grnS);color:var(--grn)}.pr{background:var(--rdS);color:var(--rd)}.py{background:var(--grnS);color:var(--grn)}.pa{background:#fbf1d6;color:#8a6413}.pr{background:#fbe3e3;color:#b42323}
 .line{display:flex;align-items:center;gap:8px;padding:4px 18px;color:var(--acc);font-weight:700;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase}
 .line::before,.line::after{content:"";flex:1;height:1px;background:repeating-linear-gradient(90deg,var(--acc) 0 6px,transparent 6px 11px)}
 .mv{font-size:12px;font-weight:700;margin-left:4px}
@@ -358,6 +358,7 @@ function openCard(c){const cs=cutsOf(day);if(!cs.length)return;const R=rank(day)
   const above=r.pos?G.ok.slice(Math.max(0,r.pos-3),r.pos-1):G.ok.slice(Math.max(0,W-2),W);
   let head,msg,tone;
   if(r.pos&&r.win){tone='g';head='Vas en el puesto '+r.pos+' de tu grupo';msg=R.fin?'🏆 ¡Ganaste el reto de este día!':(r.lead!=null?'Le llevas '+fmtm(r.lead)+' a la tienda de atrás.':'Estás en zona de premio.')}
+  else if(r.pg){tone='a';head='Vas en el puesto '+r.pos+' de tu grupo';msg='Estás entre las que más venden, pero para ganar te falta '+M(r.fc)+(type==='C'?' para cumplir el ppto del día.':' para crecer contra 2025 (día completo).')}
   else if(r.short||(r.pos&&r.pos<=W)){tone='a';head='Vas en el puesto '+r.pos+' de tu grupo';msg=R.fin?'Quedaste en zona de premio, pero no llegaste al 100% del ppto del día.':'Estás en zona de premio, pero para ganar necesitas llegar al 100% del ppto del día: te faltan '+M(Math.max((r.P||0)-r.v,0))+'.'}
   else if(r.pos){tone='a';head='Vas en el puesto '+r.pos+' de tu grupo';const gap=G.lastWin?G.lastWin.metric-r.metric:null;msg=gap!=null&&gap>0?'Te faltan '+fmtm(gap)+' para entrar a la zona de premio (puesto '+W+').':'Estás a un paso de la zona de premio (puesto '+W+').';if(B&&r.P!=null&&r.v<r.P)msg+=' Y para ganar debes llegar al 100% del ppto: te faltan '+M(r.P-r.v)+'.'}
   else{tone='r';head='Aún no clasificas';msg=r.why?r.why[0].toUpperCase()+r.why.slice(1)+'.':'Todavía no cumples la condición del reto.';if(G.lastWin&&!B)msg+=' Y para entrar al premio necesitas superar '+M(G.lastWin.metric)+'.'}
@@ -365,7 +366,7 @@ function openCard(c){const cs=cutsOf(day);if(!cs.length)return;const R=rank(day)
   $('scb').innerHTML='<div class="scl">'+(R.fin?'<span class="scf">Resultado al cierre</span>':'<span class="live"><i></i>En vivo</span><span>Corte '+hh(R.t)+'</span>')+'</div>'+
    '<div class="scc">'+c+'</div><h2 id="scT">'+esc(r.n)+'</h2><div class="scg">Grupo '+g+' · '+esc(RETO[type][0])+'</div>'+
    '<div class="scbox t'+tone+'"><div class="scpos">'+(r.pos||'–')+'</div><div><b>'+head+'</b><p>'+esc(msg)+'</p></div></div>'+
-   '<div class="scstats"><div><span>Venta</span><b>'+M(r.v)+'</b></div>'+(r.gr!=null&&type!=='C'?'<div><span>Vs 2025</span><b class="'+(r.gr>=0?'up':'dn')+'">'+GR(r.gr)+'</b></div>':'')+(r.cum!=null?'<div><span>'+(type==='C'?'Ppto del día':'Ppto')+'</span><b>'+PC(r.cum)+'</b></div>':'')+((type==='C'||B)&&r.P!=null?'<div><span>'+(r.v>=r.P?'Ppto cumplido':'Falta ppto')+'</span><b>'+(r.v>=r.P?'✓':M(r.P-r.v))+'</b></div>':'')+(!R.fin&&r.proj&&!B&&type!=='C'?'<div><span>Proyección</span><b>'+M(r.proj)+'</b></div>':'')+'</div>'+
+   '<div class="scstats"><div><span>Venta</span><b>'+M(r.v)+'</b></div>'+(r.gr!=null&&type!=='C'?'<div><span>Vs 2025</span><b class="'+(r.gr>=0?'up':'dn')+'">'+GR(r.gr)+'</b></div>':'')+(r.cum!=null?'<div><span>'+(type==='C'?'Ppto del día':'Ppto')+'</span><b>'+PC(r.cum)+'</b></div>':'')+((type==='A'||type==='F')&&r.tgt!=null?'<div><span>'+(r.cond?'Ya crece':'Falta crecer')+'</span><b>'+(r.cond?'✓':M(r.fc))+'</b></div>':'')+((type==='C'||B)&&r.P!=null?'<div><span>'+(r.v>=r.P?'Ppto cumplido':'Falta ppto')+'</span><b>'+(r.v>=r.P?'✓':M(r.P-r.v))+'</b></div>':'')+(!R.fin&&r.proj&&!B&&type!=='C'?'<div><span>Proyección</span><b>'+M(r.proj)+'</b></div>':'')+'</div>'+
    (above.length?'<div class="scab"><span>'+(r.pos?'Van por encima tuyo':'En zona de premio')+'</span>'+above.map(x=>'<div><em>'+x.pos+'</em><b>'+esc(x.n)+'</b><i>'+(B?PC(x.cum,1):M(x.v))+'</i></div>').join('')+'</div>':'')+
    '<div class="scfoot"><svg class="hg" viewBox="0 0 24 32" aria-hidden="true"><path d="M4 2h16M4 30h16M6 2c0 8 12 8 12 14S6 22 6 30M18 2c0 8-12 8-12 14s12 6 12 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="sand" d="M9 26c1-3 5-3 6 0z" fill="currentColor"/></svg><span>'+ph+'</span></div>';
   const sc=$('scard');sc.hidden=false;document.body.style.overflow='hidden';
@@ -406,17 +407,20 @@ function rank(d,ci){
       else if(type==='V'){r.metric=v;r.ok=true;r.why=''}
       else{if(c25){r.ok=v>=c25;r.why=r.ok?'':'le faltan '+M(c25-v)+' para crecer'+(fin?'':' a esta hora')}else if(Pc!=null){r.ok=v>=Pc;r.noc=true;r.why=r.ok?'':'sin comparativo 2025: le faltan '+M(Pc-v)+' para el ppto'}else{r.ok=false;r.noc=true;r.why='sin comparativo 2025 (por confirmar)'}r.metric=v}
       return r});
+    const COND=!fin&&(type==='A'||type==='F'||type==='C');
+    if(COND)rows.forEach(r=>{const tgt=type==='C'?r.P:(r.T25!=null?r.T25:r.P);r.tgt=tgt;r.cond=tgt!=null&&r.v>=tgt;r.fc=tgt!=null?Math.max(tgt-r.v,0):null;r.fcp=tgt?r.v/tgt-1:null;r.ok=true;r.metric=r.v});
     const ok=rows.filter(r=>r.ok&&r.metric!=null).sort((a,b)=>b.metric-a.metric),no=rows.filter(r=>!(r.ok&&r.metric!=null)).sort((a,b)=>(b.metric??-1)-(a.metric??-1));
     const W=ST.win[g];ok.forEach((r,i)=>{r.pos=i+1;r.g=g;r.win=i<W&&(type!=='B'||r.cum>=1);r.short=type==='B'&&i<W&&!r.win});
+    if(COND){let k=0;ok.forEach((r,i)=>{if(r.cond){r.win=k<W;k++}else r.win=false;r.pg=i<W&&!r.cond})}
     // brechas
     ok.forEach((r,i)=>{if(i>0)r.toUp=ok[i-1].metric-r.metric;if(i<ok.length-1)r.lead=r.metric-ok[i+1].metric});
-    const lastWin=ok[W-1];
+    const lastWin=COND?([...ok].reverse().find(r=>r.win)||null):ok[W-1];
     no.forEach(r=>{if(type!=='B'&&lastWin&&r.metric>lastWin.metric)r.threat=true});
     out[g]={rows:ok.concat(no),W,ok,lastWin};
   }
   const wild=[];
   if(type==='B'||type==='C'){let vac=0;for(const g in out){const G=out[g];vac+=Math.max(0,G.W-G.ok.filter(r=>r.win).length)}
-    for(let k=0;vac>0&&k<6;k++){const cand=[];for(const g in out){const G=out[g];const nx=G.ok.filter(r=>r.win&&!r.wild).length>=G.W?G.ok.filter(r=>!r.win&&(type!=='B'||r.cum>=1))[k]:null;if(nx&&nx.cum!=null)cand.push(nx)}
+    for(let k=0;vac>0&&k<6;k++){const cand=[];for(const g in out){const G=out[g];const nx=G.ok.filter(r=>r.win&&!r.wild).length>=G.W?G.ok.filter(r=>!r.win&&r.cond!==false&&(type!=='B'||r.cum>=1))[k]:null;if(nx&&nx.cum!=null)cand.push(nx)}
       cand.sort((a,b)=>type==='C'?b.v-a.v:b.cum-a.cum).slice(0,vac).forEach(r=>{r.win=true;r.wild=true;wild.push(r);vac--})}}
   return {t,fin,type,groups:out,needP,hasP:!!pp,ci:ci??cs.length-1,prev,wild};
 }
@@ -659,11 +663,13 @@ function render(){
       if(r.pos){if(r.win)sub.push('<span class="p py">'+(R.fin?'🏆 Ganadora':'En zona de premio')+'</span>');
         if(r.toUp!=null)sub.push('Para subir: '+(R.type==='B'?(r.P?M(r.toUp*r.P):(r.toUp*100).toFixed(1).replace('.',',')+' pts'):M(r.toUp)));
         if(r.lead!=null&&r.win)sub.push('Ventaja: '+(R.type==='B'?(r.P?M(r.lead*r.P):(r.lead*100).toFixed(1).replace('.',',')+' pts'):M(r.lead)));
-        if(!r.win&&G.lastWin&&R.type!=='B')sub.push('A '+M(G.lastWin.metric-r.metric)+' del premio');
-        if(r.noc)sub.push('<span class="p py">sin comparativo: va por ppto</span>');if(R.type==='B'&&r.P!=null)sub.push(r.v<r.P?'<span class="p pa">Le faltan '+M(r.P-r.v)+' para el 100%</span>':'<span class="up">✓ 100% del ppto</span>');if(r.wild)sub.push('<b>⭐ Entra como mejor tercero</b>');if(R.type==='C'&&r.P!=null)sub.push('<span class="up">✓ Ppto del día cumplido</span>');}
+        if(!r.win&&!r.pg&&G.lastWin&&R.type!=='B'&&G.lastWin.metric>r.metric)sub.push('A '+M(G.lastWin.metric-r.metric)+' del premio');
+        if(r.noc)sub.push('<span class="p py">sin comparativo: va por ppto</span>');if(R.type==='B'&&r.P!=null)sub.push(r.v<r.P?'<span class="p pa">Le faltan '+M(r.P-r.v)+' para el 100%</span>':'<span class="up">✓ 100% del ppto</span>');if(r.wild)sub.push('<b>⭐ Entra como mejor tercero</b>');if(r.pg)sub.push('<span class="p pa">Posible ganadora · '+(R.type==='C'?'falta el ppto':'aún no crece')+'</span>');
+        if(r.cond===true)sub.push('<span class="up">✓ '+(R.type==='C'?'Ppto del día cumplido':'Ya crece vs 2025 (día completo)')+'</span>');
+        else if(r.cond===false&&r.fc!=null)sub.push('<span class="p pr">Le falta '+M(r.fc)+' ('+Math.round(-r.fcp*100)+'%) para '+(R.type==='C'?'el ppto':'crecer')+'</span>');}
       else{sub.push('<span class="p pr">No clasifica</span> '+esc(r.why));if(r.threat)sub.push('<b class="dn">⚠ si clasifica, entra al premio</b>')}
       if(!R.fin&&r.proj&&R.type!=='B'&&R.type!=='C')sub.push('Proyección: '+M(r.proj));
-      const line=r.pos===G.W&&G.ok.length>G.W?'<div class="line">línea de premio</div>':'';
+      const lineAt=G.ok.some(x=>x.pg)&&G.lastWin?G.lastWin.pos:G.W;const line=r.pos===lineAt&&G.ok.length>lineAt?'<div class="line">línea de premio</div>':'';
       return '<div class="r'+(r.win?' win':'')+(r.pos?'':' out')+(me?' me':'')+'" data-k="'+r.c+'"><div class="pos">'+(r.pos||'–')+'</div><div class="nm">'+esc(r.n)+' <small>'+r.c+'</small>'+mvH+'</div><div class="val">'+big+'<small>'+smallV+'</small></div><div class="sub">'+sub.join(' · ')+'</div></div>'+line}).join('');
     const isOpen=OPENG.has(g)||grp===g||!!qq;
     return '<section class="g'+(isOpen?' open':'')+'" data-g="'+g+'"><div class="gh" role="button" tabindex="0" aria-expanded="'+isOpen+'"><div><h3>Grupo '+g+'</h3><span>'+G.W+' ganadoras · '+G.rows.length+' tiendas</span></div><div class="acts">'+(isOpen?'<button data-img="'+g+'">Imagen</button>':'')+'<div class="chev">▾</div></div></div>'+(isOpen?'<div class="rows">'+rowsH+'</div>':'')+'</section>'}).join('')||'<div class="empty">No encontré esa tienda.</div>';
