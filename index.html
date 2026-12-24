@@ -717,7 +717,7 @@ $('play').onclick=()=>{if(playing){stop();return}const n=cutsOf(day).length;cutI
 let userDay=false;
 function autoDay(){if(userDay)return;const td=Math.max(1,Math.min(25,today()||1));if(cutsOf(td).length){day=td;return}let k=td-1;while(k>=1&&!cutsOf(k).length)k--;day=k>=1?k:td}
 const DATA_URL=window.DATA_URL||'';let lastUpd=null;
-async function getLive(){if(DATA_URL){try{const r=await fetch(DATA_URL+'?t='+Date.now());if(r.ok){const j=await r.json();if(j&&j.days)return j}}catch(e){}}const r=await fetch('live.json?'+Date.now(),{cache:'no-store'});return r.json()}
+async function getLive(){if(DATA_URL){try{const r=await fetch(DATA_URL+'?t='+Date.now());if(r.ok){const j=await r.json();if(j&&j.days)return window.fixLive?fixLive(j):j}}catch(e){}}const r=await fetch('live.json?'+Date.now(),{cache:'no-store'});return r.json()}
 async function loadLive(){try{const j=await getLive();if(j.upd&&j.upd===lastUpd&&LV.days&&Object.keys(LV.days).length)return;lastUpd=j.upd||null;LV=j;try{const dd=Object.keys(j.days).map(Number).sort((a,b)=>b-a)[0];const cs=j.days[dd].cuts;window.LASTCUT={d:dd,t:cs[cs.length-1].t}}catch(e){}autoDay();if(cutIx==null&&!playing)render();showWin();showPrem()}catch(e){$('status').textContent='No se pudieron cargar los cortes; intenta recargar.'}}
 fetch('static.json').then(r=>r.json()).then(s=>{ST=s;try{const st=JSON.parse(localStorage.getItem('conc-q')||'""');if(st){q=st;$('q').value=st;$('sbx').classList.add('open')}}catch(e){}return loadLive()}).catch(()=>{$('status').textContent='No se pudieron cargar los datos.'});
 $('q').addEventListener('change',()=>{try{localStorage.setItem('conc-q',JSON.stringify(q))}catch(e){}});

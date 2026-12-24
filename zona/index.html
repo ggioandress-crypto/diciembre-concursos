@@ -184,7 +184,7 @@ async function shot(btn){const el=document.getElementById('cap');if(!el)return;c
   btn.textContent=t0;btn.disabled=false}
 function route(){const h=location.hash.slice(1);view=h==='dia'||h==='mes'?h:'home';render();scrollTo(0,0)}
 addEventListener('hashchange',route);
-async function load(){try{let j=null;if(window.DATA_URL){try{const r=await fetch(window.DATA_URL+'?t='+Date.now());if(r.ok)j=await r.json()}catch(e){}}
+async function load(){try{let j=null;if(window.DATA_URL){try{const r=await fetch(window.DATA_URL+'?t='+Date.now());if(r.ok)j=await r.json();if(j&&j.days&&window.fixLive)fixLive(j)}catch(e){}}
     if(!j||!j.days){const r=await fetch('../live.json?'+Date.now(),{cache:'no-store'});j=await r.json()}
     LV=j;upd=j.upd||upd;if(B)render()}catch(e){}}
 (async()=>{B=await (await fetch('base.json')).json();await load();route();setInterval(load,5*60e3)})();

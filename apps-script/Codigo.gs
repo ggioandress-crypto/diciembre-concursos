@@ -72,7 +72,9 @@ function leerInforme_(txt) {
   if (+env[1] !== dia) t += 24;               // informe de cierre enviado pasada la medianoche
   t = Math.round(Math.min(t, 24) * 1000) / 1000;
   const filas = [], vistos = {};
-  const re = /^(\d{3})-([^\n]*?)\s(-?\d{1,3}(?:,\d{3})*)\s+(-?\d{1,3}(?:,\d{3})*)(?:\s+\d+)?\s*$/gm;
+  // La venta del mes siempre lleva separador de miles (o es 0): así un nombre que termina en número
+  // ("armenia no 16", "av chile cll 72") no se confunde con la venta cuando la tienda va en $0.
+  const re = /^(\d{3})-([^\n]*?)\s(-?\d{1,3}(?:,\d{3})+|0)\s+(-?\d{1,3}(?:,\d{3})*)(?:\s+\d+)?\s*$/gm;
   let m;
   while ((m = re.exec(txt))) {
     if (vistos[m[1]]) continue; vistos[m[1]] = 1;
