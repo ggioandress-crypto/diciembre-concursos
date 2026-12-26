@@ -186,6 +186,7 @@ function route(){const h=location.hash.slice(1);view=h==='dia'||h==='mes'?h:'hom
 addEventListener('hashchange',route);
 async function load(){try{let j=null;if(window.DATA_URL){try{const r=await fetch(window.DATA_URL+'?t='+Date.now());if(r.ok)j=await r.json();if(j&&j.days&&window.fixLive)fixLive(j)}catch(e){}}
     if(!j||!j.days){const r=await fetch('../live.json?'+Date.now(),{cache:'no-store'});j=await r.json()}
+    try{const x=await (await fetch('../extra.json?'+Date.now(),{cache:'no-store'})).json();for(const d in x.days)if(!j.days[d]||j.days[d].cuts.length<x.days[d].cuts.length)j.days[d]=x.days[d]}catch(e){}
     LV=j;upd=j.upd||upd;if(B)render()}catch(e){}}
 (async()=>{B=await (await fetch('base.json')).json();await load();route();setInterval(load,5*60e3)})();
 }</script>
