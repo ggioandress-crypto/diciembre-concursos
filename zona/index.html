@@ -114,10 +114,11 @@ function dayRows(d,m){const cs=cuts(d);if(!cs.length)return null;const C=cs[cs.l
     const h25=s.h[String(cmp(d,m))],hD=s.h[String(cmp(d,'dia'))];const v25=cum(h25,tt);const T=tot(hD);let share=T?cum(hD,tt)/T:zShare;if(share<zShare*0.5)share=zShare;
     const pp=s.p[d-1]||0,pc=pp*share,T25=tot(h25);rows.push({s,v,v25,pp,pc,T25,av:pp?v/pp:null,fa:Math.max(pp-v,0),cr:v25?v/v25-1:null,cu:pc?v/pc:null})}
   return {d,t,closed,rows}}
+let AJ=false;const CERR={'237':[7,13]};const cerr=(c,k)=>AJ&&CERR[c]&&k>=CERR[c][0]&&k<=CERR[c][1];
 function monthRows(D,m){const cs=cuts(D);if(!cs.length)return null;const C=cs[cs.length-1],t=C.t,closed=t>=23.4,tt=closed?24:t;
   const rows=[];for(const s of B.stores){let v=0,v25=0,pc=0,pM=0,any=false;
-    for(let k=1;k<=31;k++)pM+=s.p[k-1]||0;
-    for(let k=1;k<=D;k++){const ck=cuts(k);if(!ck.length)continue;const last=ck[ck.length-1];const vk=last.s[s.c]??0;if(!active(s,k,vk))continue;any=true;
+    for(let k=1;k<=31;k++)if(!cerr(s.c,k))pM+=s.p[k-1]||0;
+    for(let k=1;k<=D;k++){const ck=cuts(k);if(!ck.length)continue;const last=ck[ck.length-1];const vk=last.s[s.c]??0;if(!active(s,k,vk)||cerr(s.c,k))continue;any=true;
       const isT=k===D,tk=isT?tt:24;v+=vk;v25+=cum(s.h[String(cmp(k,m))],tk);
       const hD=s.h[String(cmp(k,'dia'))],T=tot(hD);pc+=(s.p[k-1]||0)*(isT?(T?cum(hD,tk)/T:Math.min(tk/22,1)):1)}
     if(!any)continue;rows.push({s,v,v25,pc,pM,cr:v25?v/v25-1:null,cu:pc?v/pc:null})}
@@ -158,15 +159,16 @@ function renderDia(){const L=lastDay()||1;if(day==null||day>L)day=L;const R=dayR
   h+=dayCard(z,R)+'<div class="ctl"><div class="seg" role="group" aria-label="Tabla"><button data-tv="corte" class="'+(tv==='corte'?'on':'')+'">Al corte</button><button data-tv="total" class="'+(tv==='total'?'on':'')+'">Día completo</button></div></div>'+(tv==='total'?tableTot(rowsF,z):table(rowsF,z))+'</div>'+imgBtn+'<p class="note">Crec. = venta ÷ venta 2025 a la misma hora − 1. En «Día completo»: 2025 = venta total del día comparable; Cumpl. = venta ÷ ppto total del día (verde si va al día para esta hora, rojo si va atrasada); Falta crecer = 2025 del día completo − venta; Falta cumplir = ppto del día − venta. Cumpl. = venta ÷ (ppto del día × % que 2025 llevaba vendido a esta hora, día con día).</p></div>';return h}
 function renderMes(){const D=lastDay();const Q=D?monthRows(D,mode):null;
   let h=band('Mes · acumulado diciembre',Q?'Del 1 al '+D+' de diciembre · '+(Q.closed?'cierre':'corte '+hh(Q.t))+' del '+D+' · '+(mode==='dia'?'contra día':'contra fecha'):'Sin informes')+'<div class="wrap">';
-  h+='<div class="ctl">'+segSub('Generalidad','Indicadores acumulados')+(sub==='gen'?segMode():'')+'</div>';
+  h+='<div class="ctl">'+segSub('Generalidad','Indicadores acumulados')+(sub==='gen'?segMode()+'<div class="seg"><button data-aj="0" class="'+(AJ?'':'on')+'">Zona total</button><button data-aj="1" class="'+(AJ?'on':'')+'">Sin cierre Ibagué Centro</button></div>':'')+'</div>';
   if(sub==='ind')return h+'<div class="soon"><b>Indicadores acumulados</b><br>Los armamos cuando tengamos definidos los informes.</div></div>';
   if(!Q)return h+'<div class="soon">Todavía no hay informes.</div></div>';
   const rowsF=Q.rows.filter(pass),z=sumR(rowsF);
-  h+=filBar()+'<div id="cap"><div class="capH">Zona · acumulado del 1 al '+D+' de diciembre · '+(Q.closed?'cierre':'corte '+hh(Q.t))+' · '+(mode==='dia'?'contra día':'contra fecha')+(fil!=='todas'?' · '+FILS.find(f=>f[0]===fil)[1]:'')+'</div><div class="kpis"><div class="kpi"><small>VENTA MES</small><b>'+M(z.v)+'</b><em>2025: '+M(z.v25)+'</em></div><div class="kpi"><small>CREC. VS 2025</small><b class="'+tC(z.cr)+'">'+SG(z.cr)+'</b><em>'+(mode==='dia'?'contra día':'contra fecha')+'</em></div><div class="kpi"><small>CUMPL. PPTO A LA FECHA</small><b class="'+tP(z.cu)+'">'+PC(z.cu)+'</b><em>Ppto a la fecha: '+M(z.pc)+'</em></div><div class="kpi"><small>AVANCE PPTO MES</small><b>'+PC(z.pM?z.v/z.pM:null)+'</b><em>Falta '+M(Math.max(z.pM-z.v,0))+' de '+M(z.pM)+'</em></div></div>';
-  h+=table(rowsF,z,true)+'</div>'+imgBtn+'<p class="note">Mes = cierres de cada día + el último corte de hoy. 2025 '+(mode==='dia'?'contra día (cada día contra el mismo día de la semana de 2025)':'contra fecha')+'. Cumpl. = venta ÷ ppto acumulado a la fecha (el de hoy, repartido por hora).</p></div>';return h}
+  h+=filBar()+'<div id="cap"><div class="capH">Zona · acumulado del 1 al '+D+' de diciembre · '+(Q.closed?'cierre':'corte '+hh(Q.t))+' · '+(mode==='dia'?'contra día':'contra fecha')+(fil!=='todas'?' · '+FILS.find(f=>f[0]===fil)[1]:'')+(AJ?' · sin 7–13 dic Ibagué Centro (cerrada)':'')+'</div><div class="kpis"><div class="kpi"><small>VENTA MES</small><b>'+M(z.v)+'</b><em>2025: '+M(z.v25)+'</em></div><div class="kpi"><small>CREC. VS 2025</small><b class="'+tC(z.cr)+'">'+SG(z.cr)+'</b><em>'+(mode==='dia'?'contra día':'contra fecha')+'</em></div><div class="kpi"><small>CUMPL. PPTO A LA FECHA</small><b class="'+tP(z.cu)+'">'+PC(z.cu)+'</b><em>Ppto a la fecha: '+M(z.pc)+'</em></div><div class="kpi"><small>AVANCE PPTO MES</small><b>'+PC(z.pM?z.v/z.pM:null)+'</b><em>Falta '+M(Math.max(z.pM-z.v,0))+' de '+M(z.pM)+'</em></div></div>';
+  h+=table(rowsF,z,true)+'</div>'+imgBtn+'<p class="note">Mes = cierres de cada día + el último corte de hoy. 2025 '+(mode==='dia'?'contra día (cada día contra el mismo día de la semana de 2025)':'contra fecha')+'. Cumpl. = venta ÷ ppto acumulado a la fecha (el de hoy, repartido por hora).'+(AJ?' «Sin cierre Ibagué Centro»: se retiran el ppto y el comparativo 2025 de 237 Ibagué Centro del 7 al 13 de diciembre, días en que estuvo cerrada por traslado.':'')+'</p></div>';return h}
 function render(){const a=$('#app');a.innerHTML=view==='dia'?renderDia():view==='mes'?renderMes():renderHome()}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.go){const g=b.dataset.go;sub='gen';location.hash=g==='home'?'':g;if(g==='home')route();return}
+  if(b.dataset.aj){AJ=b.dataset.aj==='1';render()}
   if(b.dataset.mode){mode=b.dataset.mode;render()}
   if(b.dataset.sub){sub=b.dataset.sub;render()}
   if(b.dataset.day){day=+b.dataset.day;render()}
